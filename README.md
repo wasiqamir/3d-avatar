@@ -38,7 +38,7 @@ E:\avatar-ai\
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<YOUR_USER>/3d-avatar.git
+git clone https://github.com/wasiqamir/3d-avatar.git
 cd 3d-avatar
 ```
 
