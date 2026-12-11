@@ -1,0 +1,71 @@
+# Env (keep secrets / machine paths local)
+.env
+.env.local
+.env.*.local
+
+# Node
+viewer/node_modules/
+viewer/dist/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+.venv-mocap/
+venv/
+*.egg
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs / temp
+*.log
+*.tmp
+.tmp/
+temp/
+tmp/
+
+# Local AI caches / large offline assets (install outside or via setup)
+hf-cache/
+**/hf-cache/
+
+# Proof / debug dumps (local only)
+proof_*.png
+preview_*.png
+shape_*.png
+ch21_front.png
+*.landmarks.json
+
+# Optional local experiment folders
+captureforge/
+models/
+
+# Build / authoring dumps (keep viewer/public/Ch21_arkit.glb)
+*.blend
+*.blend1
+*.fbx
+/Ch21_arkit.glb
+*_log.txt
+*_err.txt
+export_log.txt
+fix_log.txt
+uv_log.txt
+lines_log.txt
+restyle_log.txt
+revert_log.txt
+weight_style_log.txt
+place_log.txt
+place_err.txt
+proof_log.txt
+proof_err.txt
+fix_log.txt
+fix_err.txt

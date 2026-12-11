@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch21 — steps 1 and 2</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #f2f2f2; font-family: sans-serif; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: fixed; left: 16px; top: 16px; max-width: 420px;
+      background: rgba(0,0,0,.55); padding: 12px 14px; border-radius: 8px;
+    }
+    #hud h1 { font-size: 16px; margin: 0 0 6px; }
+    #hud p { margin: 0; font-size: 14px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>Steps 1 and 2</h1>
+    <p id="line">Loading Ch21…</p>
+  </div>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const line = document.getElementById("line");
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(devicePixelRatio);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111111);
+    const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 100);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(1, 2, 2);
+    scene.add(key);
+
+    const demo = [
+      ["eyeBlinkLeft", "Left eye blink"],
+      ["jawOpen", "Jaw open"],
+      ["mouthSmileLeft", "Smile, her left"],
+      ["browInnerUp", "Inner brows up"],
+      ["eyeLookUpLeft", "Eyes look up"],
+    ];
+
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync("./Ch21_arkit.glb?v=3");
+    const root = gltf.scene;
+    scene.add(root);
+
+    const meshes = [];
+    root.traverse((obj) => {
+      if (obj.isMesh && obj.morphTargetDictionary) meshes.push(obj);
+    });
+    const names = meshes[0] ? Object.keys(meshes[0].morphTargetDictionary) : [];
+
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const head = new THREE.Vector3(center.x, box.max.y - size.y * 0.12, center.z);
+    camera.position.set(head.x, head.y, head.z + size.y * 0.45);
+    controls.target.copy(head);
+
+    function setWeight(name, value) {
+      for (const mesh of meshes) {
+        const index = mesh.morphTargetDictionary[name];
+        if (index !== undefined) mesh.morphTargetInfluences[index] = value;
+      }
+    }
+    function clearWeights() {
+      for (const name of names) setWeight(name, 0);
+    }
+
+    let shown = 0;
+    function show(index) {
+      clearWeights();
+      const [shape, label] = demo[index % demo.length];
+      const has = names.includes(shape);
+      if (has) setWeight(shape, 1);
+      line.textContent = has
+        ? `${label} — ${shape}`
+        : `Missing shape: ${shape}`;
+    }
+    show(0);
+    setInterval(() => {
+      shown += 1;
+      show(shown);
+    }, 1600);
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
