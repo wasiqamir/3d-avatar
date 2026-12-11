@@ -139,6 +139,19 @@ See `.env.example` for all keys. Important ones:
 
 ---
 
+## Quick commands
+
+| Action | Command |
+|---|---|
+| Start everything | `start-avatar.bat` |
+| Stop API + viewer | `stop-avatar.bat` |
+| Viewer only | `cd viewer && npm run dev` |
+| Open app | http://127.0.0.1:5173/ |
+
+---
+
 ## License / assets
 
-Avatar mesh is Mixamo-based (`Ch21_arkit.glb`). Respect Mixamo / Adobe terms for redistribution.
+Avatar mesh is Mixamo-based (`viewer/public/Ch21_arkit.glb`). Respect Mixamo / Adobe terms for redistribution.
+
+> Note: the GLB is ~57MB (over GitHub’s 50MB soft limit). Push works with a warning; consider Git LFS later if the file grows.
